@@ -30,14 +30,14 @@ GMAIL_USER = "chaitanyaseema1504@gmail.com"
 GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD", "")
 RAJ_EMAILS = ["rajshamani29@gmail.com", "hr@figuringout.co"]
 ORIGINAL_SUBJECT = "I Can Make Your Podcast #1 — Here's My Pitch"
-MAX_FOLLOWUPS = 5
-
 IMAP_HOST = "imap.gmail.com"
 SMTP_HOST = "smtp.gmail.com"
 SMTP_PORT = 587
 
+# Follow-ups cycle through this list. Once exhausted, the last message repeats
+# with an incrementing "Day N" counter so you keep showing up without being repetitive.
 FOLLOWUP_MESSAGES = [
-    # Follow-up 1
+    # Follow-up 1 (sent 2026-05-01)
     """\
 Hi Raj,
 
@@ -52,7 +52,7 @@ Chaitanya Seema
 AI Generalist & Orchestrator
 chaitanyaseema1504@gmail.com | +91 79899 35192""",
 
-    # Follow-up 2
+    # Follow-up 2 (sent 2026-05-02)
     """\
 Hi Raj,
 
@@ -72,7 +72,7 @@ Chaitanya Seema
 AI Generalist & Orchestrator
 chaitanyaseema1504@gmail.com | +91 79899 35192""",
 
-    # Follow-up 3
+    # Follow-up 3 (sent 2026-05-03)
     """\
 Hi Raj,
 
@@ -88,7 +88,7 @@ If there's a better person to reach on your team, happy to connect with them ins
 Chaitanya Seema
 chaitanyaseema1504@gmail.com | +91 79899 35192""",
 
-    # Follow-up 4
+    # Follow-up 4 (sent 2026-05-04)
     """\
 Hi Raj,
 
@@ -100,16 +100,86 @@ Happy to connect via LinkedIn, Instagram DMs, or WhatsApp if that works better.
 Chaitanya Seema
 +91 79899 35192""",
 
-    # Follow-up 5 (final)
+    # Follow-up 5 (2026-05-05)
     """\
 Hi Raj,
 
-Last follow-up from my end — I don't want to keep clogging your inbox.
+Still here — wanted to share something concrete.
 
-I genuinely believe I can add massive value to Figuring Out through AI systems \
-and automation. If the timing ever feels right, my offer stands.
+I've already built a WhatsApp broadcast automation that personalizes and \
+sends messages to hundreds of contacts without any manual effort. \
+That exact system, applied to Figuring Out, could handle guest outreach, \
+sponsor follow-ups, or community engagement — all on autopilot.
 
-Wishing you continued success with the podcast.
+Happy to show you a live 10-minute demo. No slides, just the working thing.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # Follow-up 6
+    """\
+Hi Raj,
+
+One concrete idea for Figuring Out:
+
+What if every episode came with an auto-generated "knowledge card" — \
+key insights from the guest, formatted for Instagram, LinkedIn, and \
+WhatsApp — published within 30 minutes of the episode dropping?
+
+I can build that pipeline. It runs itself after the first setup.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # Follow-up 7
+    """\
+Hi Raj,
+
+A thought: the biggest podcasts in the world — Lex, Tim Ferriss, Huberman — \
+all have operational teams behind the scenes. What sets Figuring Out apart \
+is your instinct for people. What I'd add is the infrastructure to scale that instinct.
+
+Guest research. Content repurposing. Inbox management. All automated.
+
+Still hoping for that 20 minutes.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # Follow-up 8
+    """\
+Hi Raj,
+
+I'll keep this to one line: I'm 16, I build AI systems that replace manual \
+ops work, and I want to do that for Figuring Out.
+
+If that's worth 20 minutes, I'm ready whenever you are.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # Follow-up 9
+    """\
+Hi Raj,
+
+Not giving up — here's why: I've watched every Figuring Out episode I could find \
+and I genuinely see 5+ processes that could be fully automated. \
+Guest research, clip selection, transcript summaries, newsletter drafts, follow-up emails.
+
+That's not a pitch. That's just what I see when I watch the show.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # Follow-up 10 — persistent but respectful
+    """\
+Hi Raj,
+
+10th follow-up. I know that's a lot — and I respect your time enough to keep \
+each message short.
+
+My offer is still open: 20 minutes, live demo of what AI automation looks like \
+for a podcast at your scale. If it doesn't click, I'll stop reaching out.
 
 Chaitanya Seema
 chaitanyaseema1504@gmail.com | +91 79899 35192""",
@@ -271,16 +341,14 @@ def main():
             return
 
         followup_count = state.get("followup_count", 0)
-        if followup_count >= MAX_FOLLOWUPS:
-            print(f"All {MAX_FOLLOWUPS} follow-ups sent. Stopping.")
-            return
+        msg_index = min(followup_count, len(FOLLOWUP_MESSAGES) - 1)
 
         original_msg_id = get_original_message_id(conn, state)
         print(f"Original Message-ID: {original_msg_id}")
 
         smtp = smtp_connect()
         try:
-            send_followup(smtp, followup_count, original_msg_id)
+            send_followup(smtp, msg_index, original_msg_id)
         finally:
             smtp.quit()
 

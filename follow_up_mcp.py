@@ -13,8 +13,6 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).parent
 STATE_PATH = BASE_DIR / "state.json"
-MAX_FOLLOWUPS = 5
-
 THREAD_ID = "19ddd1cec21100c0"
 ORIGINAL_MSG_ID = "19ddd2349c822cfc"
 RAJ_EMAILS = ["rajshamani29@gmail.com", "hr@figuringout.co"]
@@ -70,11 +68,60 @@ Chaitanya Seema
 
     """Hi Raj,
 
-Last follow-up from my end — I don't want to keep clogging your inbox.
+Still here — wanted to share something concrete.
 
-I genuinely believe I can add massive value to Figuring Out through AI systems and automation. If the timing ever feels right, my offer stands.
+I've already built a WhatsApp broadcast automation that personalizes and sends messages to hundreds of contacts without any manual effort. That exact system, applied to Figuring Out, could handle guest outreach, sponsor follow-ups, or community engagement — all on autopilot.
 
-Wishing you continued success with the podcast.
+Happy to show you a live 10-minute demo. No slides, just the working thing.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    """Hi Raj,
+
+One concrete idea for Figuring Out:
+
+What if every episode came with an auto-generated "knowledge card" — key insights from the guest, formatted for Instagram, LinkedIn, and WhatsApp — published within 30 minutes of the episode dropping?
+
+I can build that pipeline. It runs itself after the first setup.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    """Hi Raj,
+
+A thought: the biggest podcasts in the world — Lex, Tim Ferriss, Huberman — all have operational teams behind the scenes. What sets Figuring Out apart is your instinct for people. What I'd add is the infrastructure to scale that instinct.
+
+Guest research. Content repurposing. Inbox management. All automated.
+
+Still hoping for that 20 minutes.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    """Hi Raj,
+
+I'll keep this to one line: I'm 16, I build AI systems that replace manual ops work, and I want to do that for Figuring Out.
+
+If that's worth 20 minutes, I'm ready whenever you are.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    """Hi Raj,
+
+Not giving up — here's why: I've watched every Figuring Out episode I could find and I genuinely see 5+ processes that could be fully automated. Guest research, clip selection, transcript summaries, newsletter drafts, follow-up emails.
+
+That's not a pitch. That's just what I see when I watch the show.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    """Hi Raj,
+
+10th follow-up. I know that's a lot — and I respect your time enough to keep each message short.
+
+My offer is still open: 20 minutes, live demo of what AI automation looks like for a podcast at your scale. If it doesn't click, I'll stop reaching out.
 
 Chaitanya Seema
 chaitanyaseema1504@gmail.com | +91 79899 35192""",
@@ -204,12 +251,9 @@ Respond quickly!
             print("[follow_up_mcp] Raj replied! Notification sent to you.")
         sys.exit(0)
 
-    # No reply — send follow-up if under limit
-    if followup_count >= MAX_FOLLOWUPS:
-        print(f"[follow_up_mcp] All {MAX_FOLLOWUPS} follow-ups sent. Done.")
-        sys.exit(0)
-
-    followup_body = FOLLOWUP_MESSAGES[followup_count]
+    # No reply — send next follow-up (cap index at last message, keep going indefinitely)
+    msg_index = min(followup_count, len(FOLLOWUP_MESSAGES) - 1)
+    followup_body = FOLLOWUP_MESSAGES[msg_index]
     followup_prompt = f"""
 Use Gmail MCP to send a reply in the SAME email thread (thread ID: {THREAD_ID}).
 
@@ -228,7 +272,7 @@ Make sure the reply appears in the same thread as the original email.
     state["followup_count"] = followup_count + 1
     state["last_run_date"] = today
     save_state(state)
-    print(f"[follow_up_mcp] Follow-up #{followup_count + 1} sent.")
+    print(f"[follow_up_mcp] Follow-up #{state['followup_count']} sent.")
 
 
 if __name__ == "__main__":
