@@ -30,14 +30,15 @@ GMAIL_USER = "chaitanyaseema1504@gmail.com"
 GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD", "")
 RAJ_EMAILS = ["rajshamani29@gmail.com", "hr@figuringout.co"]
 ORIGINAL_SUBJECT = "I Can Make Your Podcast #1 — Here's My Pitch"
-MAX_FOLLOWUPS = 5
 
 IMAP_HOST = "imap.gmail.com"
 SMTP_HOST = "smtp.gmail.com"
 SMTP_PORT = 587
 
+# Pre-written follow-up sequence (indices 0–14).
+# After all 15 are used, FALLBACK_MESSAGES cycle indefinitely.
 FOLLOWUP_MESSAGES = [
-    # Follow-up 1
+    # 0 — already sent May 1
     """\
 Hi Raj,
 
@@ -52,7 +53,7 @@ Chaitanya Seema
 AI Generalist & Orchestrator
 chaitanyaseema1504@gmail.com | +91 79899 35192""",
 
-    # Follow-up 2
+    # 1 — already sent May 2
     """\
 Hi Raj,
 
@@ -72,7 +73,7 @@ Chaitanya Seema
 AI Generalist & Orchestrator
 chaitanyaseema1504@gmail.com | +91 79899 35192""",
 
-    # Follow-up 3
+    # 2 — already sent May 3
     """\
 Hi Raj,
 
@@ -88,7 +89,7 @@ If there's a better person to reach on your team, happy to connect with them ins
 Chaitanya Seema
 chaitanyaseema1504@gmail.com | +91 79899 35192""",
 
-    # Follow-up 4
+    # 3 — already sent May 4
     """\
 Hi Raj,
 
@@ -100,19 +101,202 @@ Happy to connect via LinkedIn, Instagram DMs, or WhatsApp if that works better.
 Chaitanya Seema
 +91 79899 35192""",
 
-    # Follow-up 5 (final)
+    # 4 — already sent May 5
     """\
 Hi Raj,
 
-Last follow-up from my end — I don't want to keep clogging your inbox.
+Still here — wanted to share something concrete.
 
-I genuinely believe I can add massive value to Figuring Out through AI systems \
-and automation. If the timing ever feels right, my offer stands.
+I've already built a WhatsApp broadcast automation that personalizes and \
+sends messages to hundreds of contacts without any manual effort. That \
+exact system, applied to Figuring Out, could handle guest outreach, sponsor \
+follow-ups, or community engagement — all on autopilot.
 
-Wishing you continued success with the podcast.
+Happy to show you a live 10-minute demo. No slides, just the working thing.
 
 Chaitanya Seema
 chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 5 — May 6
+    """\
+Hi Raj,
+
+I built a working demo: a pipeline that takes a guest's name, pulls from \
+their interviews, Twitter/X, YouTube, and books — then auto-generates a \
+research brief with sharp, non-obvious talking points.
+
+10 minutes to see it live. No slides — just the working system.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 6 — May 7
+    """\
+Hi Raj,
+
+One observation from watching Figuring Out closely: the episodes that blow up \
+are the ones with non-obvious questions that hit an emotional nerve.
+
+That's hard to do consistently — unless you have a system that deep-dives \
+every guest before you even enter the room.
+
+I've built that system. It's ready to use.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 7 — May 8
+    """\
+Hi Raj,
+
+Quick one: do you have someone at Figuring Out whose job is specifically AI/automation?
+
+If not — there's an entire operational layer you're leaving on the table. \
+Guest research, content repurposing, outreach follow-ups, team accountability \
+— all of it can run on autopilot.
+
+I want to build that for you.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 8 — May 9
+    """\
+Hi Raj,
+
+What if I proved it before asking for anything?
+
+Give me one upcoming episode guest's name. I'll send you a complete \
+AI-generated research brief — interests, controversial takes, emotional \
+stories, non-obvious questions — within 24 hours.
+
+No pitch. Just the deliverable.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 9 — May 10
+    """\
+Hi Raj,
+
+I keep coming back because the opportunity here is real.
+
+The #1 podcast globally won't just win on talent — it'll win on the systems \
+behind the talent. Andrew Huberman, Lex Fridman, Joe Rogan — they all have \
+operational teams.
+
+I want to help build Figuring Out's.
+
+Chaitanya Seema
+AI Generalist & Orchestrator
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 10 — May 11
+    """\
+Hi Raj,
+
+I've been thinking about what you said about wanting to be the #1 podcast in the world.
+
+The gap between #1 in India and #1 globally isn't just audience size — it's \
+operational maturity. Content velocity, distribution systems, sponsor relationships, \
+guest pipeline.
+
+These are all problems AI can solve. I want to solve them for you.
+
+Still hoping for 10 minutes.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 11 — May 12
+    """\
+Hi Raj,
+
+Shifting the ask — no meeting needed.
+
+If you reply with any one of the following, I'll build it and send it to you free:
+→ "Guest brief for [guest name]" — I'll send a full AI research brief
+→ "Show me the clip pipeline" — I'll send a demo video
+→ "What would you build first?" — I'll send a detailed proposal
+
+No strings. Just want to show you what's possible.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 12 — May 13
+    """\
+Hi Raj,
+
+16 years old. Already building AI systems for government-level projects.
+
+I know it sounds like a lot. But so did Vibhav when he first pitched Sandeep.
+
+The difference-makers don't wait for permission — they show up until someone \
+pays attention.
+
+I'm showing up.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 13 — May 14
+    """\
+Hi Raj,
+
+Last angle I'll try: what's the one thing on your operations plate that you \
+wish would just handle itself?
+
+Tell me that, and I'll show you how to automate it. No charge. No commitment.
+
+Just reply with the problem.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 14 — May 15
+    """\
+Hi Raj,
+
+Two weeks of follow-ups. I'll be honest — most people would have stopped by now.
+
+I haven't because I genuinely believe in what I can build for Figuring Out. \
+The AI systems, the automation, the operational backbone — I see it clearly.
+
+If there's ever a moment where you're curious, I'm here.
+
+Chaitanya Seema
+AI Generalist & Orchestrator
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+]
+
+# After all 15 pre-written messages are sent, cycle through these indefinitely.
+FALLBACK_MESSAGES = [
+    """\
+Hi Raj,
+
+Still here, still building. Any chance for a quick conversation?
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    """\
+Hi Raj,
+
+Just checking in — has anything changed on your end about building out \
+AI systems for Figuring Out?
+
+Chaitanya Seema
++91 79899 35192""",
+
+    """\
+Hi Raj,
+
+Quick update from my side: still actively working on AI/automation systems \
+and would love to bring them to Figuring Out. Is this still something you'd consider?
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com""",
 ]
 
 
@@ -145,7 +329,6 @@ def get_original_message_id(conn, state):
     if state.get("original_message_id"):
         return state["original_message_id"]
 
-    # Try Gmail's Sent folder names
     for folder in ('"[Gmail]/Sent Mail"', "Sent", '"Sent Mail"'):
         try:
             status, _ = conn.select(folder, readonly=True)
@@ -155,7 +338,6 @@ def get_original_message_id(conn, state):
             ids = data[0].split()
             if not ids:
                 continue
-            # Take the earliest match
             _, msg_data = conn.fetch(ids[0], "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])")
             raw = msg_data[0][1].decode()
             for line in raw.splitlines():
@@ -170,7 +352,7 @@ def get_original_message_id(conn, state):
 
 
 def check_raj_replied(conn):
-    """Return True if Raj has replied in INBOX with the matching subject."""
+    """Return True if Raj (or hr@figuringout.co) has replied in INBOX."""
     conn.select("INBOX", readonly=True)
     for raj in RAJ_EMAILS:
         _, data = conn.search(
@@ -179,7 +361,6 @@ def check_raj_replied(conn):
         )
         if data[0].split():
             return True
-    # Also check without "Re:" prefix in case of different subject
     for raj in RAJ_EMAILS:
         _, data = conn.search(None, f'FROM "{raj}" SUBJECT "{ORIGINAL_SUBJECT}"')
         if data[0].split():
@@ -195,8 +376,16 @@ def smtp_connect():
     return server
 
 
-def send_followup(smtp, followup_index, original_message_id):
-    body = FOLLOWUP_MESSAGES[followup_index]
+def pick_message(followup_count):
+    """Return the body to send for the given follow-up number (0-indexed)."""
+    if followup_count < len(FOLLOWUP_MESSAGES):
+        return FOLLOWUP_MESSAGES[followup_count]
+    fallback_index = (followup_count - len(FOLLOWUP_MESSAGES)) % len(FALLBACK_MESSAGES)
+    return FALLBACK_MESSAGES[fallback_index]
+
+
+def send_followup(smtp, followup_count, original_message_id):
+    body = pick_message(followup_count)
     msg = MIMEText(body, "plain")
     msg["From"] = GMAIL_USER
     msg["To"] = ", ".join(RAJ_EMAILS)
@@ -208,7 +397,7 @@ def send_followup(smtp, followup_index, original_message_id):
         msg["References"] = original_message_id
 
     smtp.sendmail(GMAIL_USER, RAJ_EMAILS, msg.as_string())
-    print(f"Follow-up #{followup_index + 1} sent to {RAJ_EMAILS}.")
+    print(f"Follow-up #{followup_count + 1} sent to {RAJ_EMAILS}.")
 
 
 def send_reply_notification(smtp):
@@ -267,14 +456,10 @@ def main():
                 })
                 save_state(state)
             else:
-                print("Already sent the notification. Nothing more to do.")
+                print("Already sent the reply notification. Nothing more to do.")
             return
 
         followup_count = state.get("followup_count", 0)
-        if followup_count >= MAX_FOLLOWUPS:
-            print(f"All {MAX_FOLLOWUPS} follow-ups sent. Stopping.")
-            return
-
         original_msg_id = get_original_message_id(conn, state)
         print(f"Original Message-ID: {original_msg_id}")
 

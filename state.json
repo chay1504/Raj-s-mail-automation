@@ -1,6 +1,7 @@
 {
-  "followup_count": 0,
+  "followup_count": 5,
   "raj_replied": false,
-  "last_run_date": null,
-  "notified_reply": false
+  "last_run_date": "2026-05-05",
+  "notified_reply": false,
+  "original_message_id": "19ddd2349c822cfc"
 }
