@@ -30,7 +30,7 @@ GMAIL_USER = "chaitanyaseema1504@gmail.com"
 GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD", "")
 RAJ_EMAILS = ["rajshamani29@gmail.com", "hr@figuringout.co"]
 ORIGINAL_SUBJECT = "I Can Make Your Podcast #1 — Here's My Pitch"
-MAX_FOLLOWUPS = 5
+MAX_FOLLOWUPS = 14
 
 IMAP_HOST = "imap.gmail.com"
 SMTP_HOST = "smtp.gmail.com"
@@ -100,16 +100,160 @@ Happy to connect via LinkedIn, Instagram DMs, or WhatsApp if that works better.
 Chaitanya Seema
 +91 79899 35192""",
 
-    # Follow-up 5 (final)
+    # Follow-up 5
     """\
 Hi Raj,
 
-Last follow-up from my end — I don't want to keep clogging your inbox.
+Still here — wanted to share something concrete.
 
-I genuinely believe I can add massive value to Figuring Out through AI systems \
-and automation. If the timing ever feels right, my offer stands.
+I've already built a WhatsApp broadcast automation that personalizes and \
+sends messages to hundreds of contacts without any manual effort. That \
+exact system, applied to Figuring Out, could handle guest outreach, sponsor \
+follow-ups, or community engagement — all on autopilot.
 
-Wishing you continued success with the podcast.
+Happy to show you a live 10-minute demo. No slides, just the working thing.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # Follow-up 6
+    """\
+Hi Raj,
+
+One specific thing I can build you this week — a pre-episode brief for any \
+upcoming guest:
+
+→ 2 pages, AI-generated
+→ Covers their key beliefs, contradictions in public statements, and career pivots
+→ Surfaces 5 questions they've never been asked before
+→ Ready before every recording, zero effort from your end
+
+Happy to demo this live on a guest of your choice — pick anyone on your \
+radar and I'll send you the output within 24 hours.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # Follow-up 7
+    """\
+Hi Raj,
+
+I keep thinking about Figuring Out's growth trajectory — you're already \
+one of the most credible voices in Indian business content.
+
+The gap I see: most podcasts at your scale still run ops manually. \
+Guest coordination, post-production checklists, sponsor tracking — \
+all on WhatsApp threads and spreadsheets.
+
+I'd like to be the person who closes that gap for you with AI systems.
+
+Still hoping for a 20-minute conversation.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # Follow-up 8
+    """\
+Hi Raj,
+
+One thing I noticed: your best episodes are the ones where you clearly \
+know the guest deeply — you ask the question they weren't expecting.
+
+I want to systematize that for every episode, every guest, at scale — \
+so that level of depth isn't dependent on prep time but on a pipeline \
+that does it automatically.
+
+That's the system I want to build for you.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # Follow-up 9
+    """\
+Hi Raj,
+
+I'll make this the shortest pitch possible:
+
+I'm 16, I build AI systems, and I want to spend the next year making \
+Figuring Out operationally unstoppable.
+
+One call. 20 minutes. If you see what I see, we move forward. \
+If not, you've lost nothing.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # Follow-up 10
+    """\
+Hi Raj,
+
+Last attempt for a while — I don't want to be noise in your inbox.
+
+If the idea of a 16-year-old AI engineer building the operational layer \
+for India's top podcast sounds interesting at any point, I'm here.
+
+My portfolio: https://chaitanyaseema-portfolio.netlify.app/
+
+Rooting for Figuring Out regardless.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # Follow-up 11
+    """\
+Hi Raj,
+
+Coming back one more time — I built something I think you'd find useful: \
+a guest research brief generator that produces a 2-page deep-dive on any \
+person in under 2 minutes.
+
+I ran it on a few of your past guests as a test. The output was sharp — \
+surfaced angles I hadn't seen covered in any of your episodes.
+
+Happy to share the outputs if you're curious.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # Follow-up 12
+    """\
+Hi Raj,
+
+Short question: is there anyone on your team I should be talking to instead?
+
+I've been reaching out because I genuinely believe I can save your team \
+hours every week through AI automation — but if email isn't the right \
+channel, point me in the right direction.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # Follow-up 13
+    """\
+Hi Raj,
+
+I know I've followed up a lot — I'll keep this one simple.
+
+I'm not asking for a job. I'm asking for 20 minutes to show you a \
+working system that could directly improve how Figuring Out operates.
+
+If that's a yes, reply to this email. If not, I'll stop reaching out.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # Follow-up 14 (final)
+    """\
+Hi Raj,
+
+This is my last follow-up. I've reached out many times and respect \
+that silence is also an answer.
+
+If the timing ever changes, my portfolio is at \
+https://chaitanyaseema-portfolio.netlify.app/ and I'm at \
+chaitanyaseema1504@gmail.com.
+
+Wishing you and the Figuring Out team continued success.
 
 Chaitanya Seema
 chaitanyaseema1504@gmail.com | +91 79899 35192""",
