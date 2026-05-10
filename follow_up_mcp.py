@@ -13,7 +13,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).parent
 STATE_PATH = BASE_DIR / "state.json"
-MAX_FOLLOWUPS = 5
+MAX_FOLLOWUPS = 30
 
 THREAD_ID = "19ddd1cec21100c0"
 ORIGINAL_MSG_ID = "19ddd2349c822cfc"
