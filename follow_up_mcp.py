@@ -1,234 +1,247 @@
 """
-Runs via Claude Code session-start hook.
-Uses the current session's Anthropic API key + Gmail MCP to check for Raj's
-reply and send a follow-up if needed. Runs at most once per calendar day
-(enforced by state.json).
+Daily follow-up bot for the Raj Shamani pitch email.
+Runs via cron (run_daily.sh) or the Claude Code session-start hook.
+
+Requires in .env (same directory):
+  ANTHROPIC_API_KEY=sk-ant-...   # for Claude-generated follow-up messages
+  GMAIL_APP_PASSWORD=xxxx xxxx   # 16-char Gmail app password for SMTP/IMAP
+
+Logic each day:
+  1. Check IMAP — if Raj replied, send a notification email to Chaitanya, stop.
+  2. If no reply — ask Claude to write a fresh follow-up, send it via SMTP.
+  3. state.json tracks follow-up count and last-run date (runs once per day).
 """
 
+import imaplib
+import smtplib
+import email.utils
 import json
 import os
 import sys
 from datetime import date
+from email.mime.text import MIMEText
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).parent
 STATE_PATH = BASE_DIR / "state.json"
-MAX_FOLLOWUPS = 5
+load_dotenv(BASE_DIR / ".env")
 
-THREAD_ID = "19ddd1cec21100c0"
-ORIGINAL_MSG_ID = "19ddd2349c822cfc"
+GMAIL_USER = "chaitanyaseema1504@gmail.com"
+GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD", "")
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+
 RAJ_EMAILS = ["rajshamani29@gmail.com", "hr@figuringout.co"]
-USER_EMAIL = "chaitanyaseema1504@gmail.com"
 ORIGINAL_SUBJECT = "I Can Make Your Podcast #1 — Here's My Pitch"
 
-FOLLOWUP_MESSAGES = [
-    """Hi Raj,
+IMAP_HOST = "imap.gmail.com"
+SMTP_HOST = "smtp.gmail.com"
+SMTP_PORT = 587
 
-Just wanted to make sure my previous email didn't get buried. I reached out about bringing a Vibhav-level operator to your team — someone who can build AI pipelines, automate your podcast workflow, and help Figuring Out become the #1 podcast.
-
-If the timing works, I'd love just 20 minutes of your time.
-
-Chaitanya Seema
-AI Generalist & Orchestrator
-chaitanyaseema1504@gmail.com | +91 79899 35192""",
-
-    """Hi Raj,
-
-Following up again — I've been sketching out a specific system for Figuring Out:
-
-→ Before every episode: an automated pipeline that deep-researches your guest across their books, interviews, podcasts, and social posts — then generates sharp, non-obvious questions tailored to your style.
-
-This alone could make every guest say "no one has ever asked me that."
-
-My portfolio: https://chaitanyaseema-portfolio.netlify.app/
-
-Still hoping for that 20-minute conversation.
-
-Chaitanya Seema
-AI Generalist & Orchestrator
-chaitanyaseema1504@gmail.com | +91 79899 35192""",
-
-    """Hi Raj,
-
-Third follow-up — keeping it short.
-
-You're building toward being the #1 podcast globally. I want to help build the operational backbone that makes that happen — from AI-driven guest research to automated content distribution to a personal executive assistant (your own Jerry).
-
-If there's a better person to reach on your team, happy to connect with them instead.
-
-Chaitanya Seema
-chaitanyaseema1504@gmail.com | +91 79899 35192""",
-
-    """Hi Raj,
-
-Quick check — is this the right way to reach you, or would you prefer a different channel?
-
-Happy to connect via LinkedIn, Instagram DMs, or WhatsApp if that works better.
-
-Chaitanya Seema
-+91 79899 35192""",
-
-    """Hi Raj,
-
-Last follow-up from my end — I don't want to keep clogging your inbox.
-
-I genuinely believe I can add massive value to Figuring Out through AI systems and automation. If the timing ever feels right, my offer stands.
-
-Wishing you continued success with the podcast.
-
-Chaitanya Seema
-chaitanyaseema1504@gmail.com | +91 79899 35192""",
+# Angles already covered — Claude uses this list to stay fresh each day
+PREVIOUS_ANGLES = [
+    "Don't let the email get buried / 20-minute call offer",
+    "Automated guest research pipeline — non-obvious questions every episode",
+    "Operational backbone: AI guest research, content distribution, Jerry-style exec assistant",
+    "Channel preference check — LinkedIn / Instagram DMs / WhatsApp",
+    "WhatsApp broadcast automation demo (personalised messages to hundreds of contacts)",
+    "Pre-episode AI brief: 2-page guest dossier ready within 24 hours",
+    "Manual ops gap: guest coordination, post-production, sponsor tracking all on WhatsApp threads",
+    "Lowest-friction ask: name a guest → 12-hour brief with core beliefs, never-asked questions, clip angles",
+    "Time-cost framing: 20–40 hours of manual work per episode cut to under 2 with AI",
 ]
 
 
-def load_state():
+# ── helpers ───────────────────────────────────────────────────────────────────
+
+def load_state() -> dict:
     if STATE_PATH.exists():
         with open(STATE_PATH) as f:
             return json.load(f)
-    return {
-        "followup_count": 0,
-        "raj_replied": False,
-        "last_run_date": None,
-        "notified_reply": False,
-    }
+    return {"followup_count": 0, "raj_replied": False, "last_run_date": None, "notified_reply": False}
 
 
-def save_state(state):
+def save_state(state: dict) -> None:
     with open(STATE_PATH, "w") as f:
         json.dump(state, f, indent=2)
 
 
-def get_api_key():
-    token_file = os.environ.get("CLAUDE_SESSION_INGRESS_TOKEN_FILE")
-    if token_file and Path(token_file).exists():
-        return Path(token_file).read_text().strip()
-    raise RuntimeError("Could not find Anthropic API key (session ingress token).")
+def imap_connect() -> imaplib.IMAP4_SSL:
+    conn = imaplib.IMAP4_SSL(IMAP_HOST)
+    conn.login(GMAIL_USER, GMAIL_APP_PASSWORD)
+    return conn
 
 
-def get_mcp_config():
-    configs = sorted(Path("/tmp").glob("mcp-config-*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
-    if not configs:
-        raise RuntimeError("No MCP config file found in /tmp.")
-    with open(configs[0]) as f:
-        data = json.load(f)
-    gmail = data["mcpServers"]["Gmail"]
-    return {"url": gmail["url"], "headers": gmail.get("headers", {})}
+def smtp_connect() -> smtplib.SMTP:
+    server = smtplib.SMTP(SMTP_HOST, SMTP_PORT)
+    server.ehlo()
+    server.starttls()
+    server.login(GMAIL_USER, GMAIL_APP_PASSWORD)
+    return server
 
 
-def run_agent(api_key, mcp_url, mcp_headers, task_prompt):
+def check_raj_replied(conn: imaplib.IMAP4_SSL) -> bool:
+    conn.select("INBOX", readonly=True)
+    for raj in RAJ_EMAILS:
+        _, data = conn.search(None, f'FROM "{raj}" SUBJECT "{ORIGINAL_SUBJECT}"')
+        if data[0].split():
+            return True
+        _, data = conn.search(None, f'FROM "{raj}" SUBJECT "Re: {ORIGINAL_SUBJECT}"')
+        if data[0].split():
+            return True
+    return False
+
+
+def get_original_message_id(conn: imaplib.IMAP4_SSL, state: dict) -> str | None:
+    if state.get("original_message_id"):
+        return state["original_message_id"]
+    for folder in ('"[Gmail]/Sent Mail"', "Sent", '"Sent Mail"'):
+        try:
+            status, _ = conn.select(folder, readonly=True)
+            if status != "OK":
+                continue
+            _, data = conn.search(None, f'SUBJECT "{ORIGINAL_SUBJECT}"')
+            ids = data[0].split()
+            if not ids:
+                continue
+            _, msg_data = conn.fetch(ids[0], "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])")
+            raw = msg_data[0][1].decode()
+            for line in raw.splitlines():
+                if line.lower().startswith("message-id:"):
+                    msg_id = line.split(":", 1)[1].strip()
+                    state["original_message_id"] = msg_id
+                    save_state(state)
+                    return msg_id
+        except Exception:
+            continue
+    return None
+
+
+# ── Claude message generation ─────────────────────────────────────────────────
+
+def generate_followup_message(followup_num: int) -> str:
     import anthropic
 
-    client = anthropic.Anthropic(api_key=api_key)
+    previous = "\n".join(f"  - {a}" for a in PREVIOUS_ANGLES[: followup_num - 1])
+    prompt = f"""Write follow-up email #{followup_num} from Chaitanya Seema to Raj Shamani.
 
-    mcp_server = {
-        "type": "url",
-        "url": mcp_url,
-        "name": "gmail",
-    }
+Background:
+- Chaitanya (16-year-old AI Generalist, Andhra Pradesh, India) pitched to Raj Shamani to join the Figuring Out podcast team.
+- Core offer: build AI pipelines — automated guest research, content distribution, a personal exec assistant ("Jerry" system).
+- Raj's goal (as stated publicly): make Figuring Out the #1 podcast in the world.
+- Raj has not replied after {followup_num - 1} previous follow-up(s).
 
-    # Pass custom headers as authorization_token workaround — use httpx client
-    # with custom headers injected through the session UUID
-    session_uuid = mcp_headers.get("X-Session-UUID", "")
-    mcp_server["authorization_token"] = session_uuid
+Angles already used (DO NOT repeat):
+{previous}
 
-    response = client.beta.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=2048,
-        mcp_servers=[mcp_server],
-        messages=[{"role": "user", "content": task_prompt}],
-        betas=["mcp-client-2025-04-04"],
+Write ONE short follow-up with a completely fresh angle. Rules:
+- 3–6 lines total (no padding)
+- Concrete and specific — mention a real capability, number, or vivid scenario
+- Output ONLY the email body (no subject line, no "here is the email" preamble)
+- End with exactly:
+  Chaitanya Seema
+  chaitanyaseema1504@gmail.com | +91 79899 35192"""
+
+    client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+    response = client.messages.create(
+        model="claude-haiku-4-5-20251001",
+        max_tokens=400,
+        messages=[{"role": "user", "content": prompt}],
     )
-
-    # Extract text from response
-    for block in response.content:
-        if hasattr(block, "text"):
-            return block.text
-    return ""
+    return response.content[0].text.strip()
 
 
-def main():
+# ── email sending ─────────────────────────────────────────────────────────────
+
+def send_email(smtp: smtplib.SMTP, to: list[str], subject: str, body: str,
+               in_reply_to: str | None = None) -> None:
+    msg = MIMEText(body, "plain")
+    msg["From"] = GMAIL_USER
+    msg["To"] = ", ".join(to)
+    msg["Subject"] = subject
+    msg["Date"] = email.utils.formatdate(localtime=True)
+    msg["Message-ID"] = email.utils.make_msgid(domain="gmail.com")
+    if in_reply_to:
+        msg["In-Reply-To"] = in_reply_to
+        msg["References"] = in_reply_to
+    smtp.sendmail(GMAIL_USER, to, msg.as_string())
+
+
+# ── main ──────────────────────────────────────────────────────────────────────
+
+def main() -> None:
+    if not GMAIL_APP_PASSWORD:
+        print("ERROR: GMAIL_APP_PASSWORD not set. Copy .env.example to .env and fill it in.", file=sys.stderr)
+        sys.exit(1)
+    if not ANTHROPIC_API_KEY:
+        print("ERROR: ANTHROPIC_API_KEY not set. Add it to .env.", file=sys.stderr)
+        sys.exit(1)
+
     today = str(date.today())
     state = load_state()
 
     if state.get("last_run_date") == today:
-        sys.exit(0)  # Already ran today, silent exit
+        print(f"[follow_up] Already ran today ({today}). Nothing to do.")
+        sys.exit(0)
 
+    conn = imap_connect()
     try:
-        api_key = get_api_key()
-        mcp_cfg = get_mcp_config()
-    except RuntimeError as e:
-        print(f"[follow_up_mcp] Setup error: {e}", file=sys.stderr)
-        sys.exit(1)
+        raj_replied = check_raj_replied(conn)
 
-    followup_count = state.get("followup_count", 0)
-    raj_replied = state.get("raj_replied", False)
-    notified = state.get("notified_reply", False)
+        if raj_replied:
+            print("[follow_up] Raj has replied!")
+            if not state.get("notified_reply"):
+                smtp = smtp_connect()
+                try:
+                    send_email(
+                        smtp,
+                        to=[GMAIL_USER],
+                        subject="Raj Shamani replied to your pitch!",
+                        body=(
+                            "Hi Chaitanya,\n\n"
+                            "Great news — Raj Shamani (or his team) replied to your pitch!\n\n"
+                            f'Check Gmail for the thread: "{ORIGINAL_SUBJECT}"\n\n'
+                            "Respond quickly!\n\n"
+                            "— Your Mail Automation Bot"
+                        ),
+                    )
+                finally:
+                    smtp.quit()
+                state.update({"raj_replied": True, "notified_reply": True, "last_run_date": today})
+                save_state(state)
+                print("[follow_up] Reply notification sent to you.")
+            else:
+                print("[follow_up] Notification already sent. Done.")
+            return
 
-    # --- Task: check for Raj's reply ---
-    check_prompt = f"""
-You are an email automation assistant. Use the Gmail MCP tools to check the email thread with ID "{THREAD_ID}".
+        # No reply — generate and send a fresh follow-up
+        followup_num = state.get("followup_count", 0) + 1
+        original_msg_id = get_original_message_id(conn, state)
 
-Look through all messages in that thread. The original message was sent by {USER_EMAIL} (message ID: {ORIGINAL_MSG_ID}).
+        print(f"[follow_up] Generating follow-up #{followup_num} via Claude...")
+        body = generate_followup_message(followup_num)
+        print(f"[follow_up] Message:\n{body}\n")
 
-Check if ANY reply has been received from these email addresses: {RAJ_EMAILS}.
+        smtp = smtp_connect()
+        try:
+            send_email(
+                smtp,
+                to=RAJ_EMAILS,
+                subject=f"Re: {ORIGINAL_SUBJECT}",
+                body=body,
+                in_reply_to=original_msg_id,
+            )
+        finally:
+            smtp.quit()
 
-Reply with ONLY one of:
-- "RAJ_REPLIED" if a reply from Raj's email(s) exists in the thread
-- "NO_REPLY" if no reply has been received yet
-"""
-    result = run_agent(api_key, mcp_cfg["url"], mcp_cfg["headers"], check_prompt).strip()
+        state["followup_count"] = followup_num
+        state["last_run_date"] = today
+        save_state(state)
+        print(f"[follow_up] Follow-up #{followup_num} sent and state saved.")
 
-    if "RAJ_REPLIED" in result:
-        if not notified:
-            # Send notification to user
-            notify_prompt = f"""
-Use Gmail MCP to send an email with these exact details:
-- To: {USER_EMAIL}
-- From: {USER_EMAIL}
-- Subject: Raj Shamani replied to your email!
-- Body:
-Hi Chaitanya,
-
-Great news! Raj Shamani (or someone from his team) has replied to your pitch email!
-
-Go check your Gmail inbox — look for the thread:
-"{ORIGINAL_SUBJECT}"
-
-Respond quickly!
-
-— Your Mail Automation Bot
-"""
-            run_agent(api_key, mcp_cfg["url"], mcp_cfg["headers"], notify_prompt)
-            state.update({"raj_replied": True, "notified_reply": True, "last_run_date": today})
-            save_state(state)
-            print("[follow_up_mcp] Raj replied! Notification sent to you.")
-        sys.exit(0)
-
-    # No reply — send follow-up if under limit
-    if followup_count >= MAX_FOLLOWUPS:
-        print(f"[follow_up_mcp] All {MAX_FOLLOWUPS} follow-ups sent. Done.")
-        sys.exit(0)
-
-    followup_body = FOLLOWUP_MESSAGES[followup_count]
-    followup_prompt = f"""
-Use Gmail MCP to send a reply in the SAME email thread (thread ID: {THREAD_ID}).
-
-Send this email:
-- To: {", ".join(RAJ_EMAILS)}
-- From: {USER_EMAIL}
-- Subject: Re: {ORIGINAL_SUBJECT}
-- In-Reply-To: the original message ID {ORIGINAL_MSG_ID}
-- threadId: {THREAD_ID}
-- Body:
-{followup_body}
-
-Make sure the reply appears in the same thread as the original email.
-"""
-    run_agent(api_key, mcp_cfg["url"], mcp_cfg["headers"], followup_prompt)
-    state["followup_count"] = followup_count + 1
-    state["last_run_date"] = today
-    save_state(state)
-    print(f"[follow_up_mcp] Follow-up #{followup_count + 1} sent.")
+    finally:
+        conn.logout()
 
 
 if __name__ == "__main__":
