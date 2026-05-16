@@ -30,14 +30,16 @@ GMAIL_USER = "chaitanyaseema1504@gmail.com"
 GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD", "")
 RAJ_EMAILS = ["rajshamani29@gmail.com", "hr@figuringout.co"]
 ORIGINAL_SUBJECT = "I Can Make Your Podcast #1 — Here's My Pitch"
-MAX_FOLLOWUPS = 5
+MAX_FOLLOWUPS = 30
 
 IMAP_HOST = "imap.gmail.com"
 SMTP_HOST = "smtp.gmail.com"
 SMTP_PORT = 587
 
+# Messages 0-9: already sent manually (Apr 30 – May 15).
+# Messages 10+: used by the automated script going forward.
 FOLLOWUP_MESSAGES = [
-    # Follow-up 1
+    # 0 – May 1
     """\
 Hi Raj,
 
@@ -52,7 +54,7 @@ Chaitanya Seema
 AI Generalist & Orchestrator
 chaitanyaseema1504@gmail.com | +91 79899 35192""",
 
-    # Follow-up 2
+    # 1 – May 2
     """\
 Hi Raj,
 
@@ -72,7 +74,7 @@ Chaitanya Seema
 AI Generalist & Orchestrator
 chaitanyaseema1504@gmail.com | +91 79899 35192""",
 
-    # Follow-up 3
+    # 2 – May 3
     """\
 Hi Raj,
 
@@ -88,7 +90,7 @@ If there's a better person to reach on your team, happy to connect with them ins
 Chaitanya Seema
 chaitanyaseema1504@gmail.com | +91 79899 35192""",
 
-    # Follow-up 4
+    # 3 – May 4
     """\
 Hi Raj,
 
@@ -100,19 +102,295 @@ Happy to connect via LinkedIn, Instagram DMs, or WhatsApp if that works better.
 Chaitanya Seema
 +91 79899 35192""",
 
-    # Follow-up 5 (final)
+    # 4 – May 5
     """\
 Hi Raj,
 
-Last follow-up from my end — I don't want to keep clogging your inbox.
+Still here — wanted to share something concrete.
 
-I genuinely believe I can add massive value to Figuring Out through AI systems \
-and automation. If the timing ever feels right, my offer stands.
+I've already built a WhatsApp broadcast automation that personalizes and \
+sends messages to hundreds of contacts without any manual effort. That \
+exact system, applied to Figuring Out, could handle guest outreach, sponsor \
+follow-ups, or community engagement — all on autopilot.
 
-Wishing you continued success with the podcast.
+Happy to show you a live 10-minute demo. No slides, just the working thing.
 
 Chaitanya Seema
 chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 5 – May 7
+    """\
+Hi Raj,
+
+One specific thing I can build you this week — a pre-episode brief for any \
+upcoming guest:
+
+→ 2 pages, AI-generated
+→ Covers their key beliefs, contradictions in public statements, and career pivots
+→ Surfaces 5 questions they've never been asked before
+→ Ready before every recording, zero effort from your end
+
+Happy to demo this live on a guest of your choice — pick anyone on your \
+radar and I'll send you the output within 24 hours.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 6 – May 8
+    """\
+Hi Raj,
+
+I keep thinking about Figuring Out's growth trajectory — you're already one \
+of the most credible voices in Indian business content.
+
+The gap I see: most podcasts at your scale still run ops manually. Guest \
+coordination, post-production checklists, sponsor tracking — all on \
+WhatsApp threads and spreadsheets.
+
+I'd like to be the person who closes that gap for you with AI systems.
+
+Still hoping for a 20-minute conversation.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 7 – May 11
+    """\
+Hi Raj,
+
+Let me make this simpler — no call needed yet.
+
+Name any upcoming guest on your radar. I'll send you a 2-page AI-generated \
+pre-interview brief within 12 hours:
+→ Their core beliefs and public contradictions
+→ 5 questions they've never been asked before
+→ 3 clip-worthy angles that could go viral
+
+Zero cost, zero commitment. Just a name.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 8 – May 14
+    """\
+Hi Raj,
+
+Quick question: how many hours does your team spend per episode on \
+research, post-production, and distribution?
+
+Most podcast teams at your scale spend 20-40 hours per episode on manual \
+work I can cut down to under 2 — research pipelines, auto-clipping, sponsor \
+tracking, newsletter drafts, all automated.
+
+That's time back for the conversations that actually matter.
+
+Even a "not interested" helps — but if there's any chance you see the \
+value, I'd love 20 minutes.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 9 – May 15
+    """\
+Hi Raj,
+
+I've been mapping out how the top global podcasts (Lex Fridman, Tim \
+Ferriss, Huberman) actually run their operations — and the gap vs. Figuring \
+Out isn't content quality. You're competing. It's automation depth.
+
+Their teams run AI pipelines for research, auto-clipping, and distribution. \
+That's the edge. I can build that exact stack for Figuring Out — not \
+eventually, right now.
+
+Still just asking for 20 minutes.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 10 – May 16 (first automated follow-up)
+    """\
+Hi Raj,
+
+I know this is my 11th message — and I'll be honest, that's not normal.
+
+But I've been watching what you're building with Figuring Out and I \
+genuinely see a gap I can close: the operational layer. Research, \
+distribution, content repurposing — all running on manual effort when it \
+doesn't have to.
+
+I'm not asking for a commitment. Just one reply — even a "not the right \
+time" helps more than silence.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 11
+    """\
+Hi Raj,
+
+One concrete number: the average Indian podcast spends 35+ hours per \
+episode on production. Top global shows that have adopted AI ops spend \
+under 8.
+
+I can get Figuring Out to under 8 — starting with guest research, \
+auto-clipping, and newsletter drafts on autopilot.
+
+That's 27 hours back per episode. Every episode. Forever.
+
+Still here if you want to talk.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 12
+    """\
+Hi Raj,
+
+Different angle today — I want to build in public with you.
+
+Let me pick your last 3 episodes, run my AI research pipeline on each \
+guest, and post the output (what I would have sent you before each \
+recording). No pitch, no ask — just proof of what this looks like in \
+practice.
+
+If you see value in it, we talk. If not, it's still useful content.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 13
+    """\
+Hi Raj,
+
+Short one today.
+
+I've been building AI systems for 2 years. I'm 16. I've shipped real \
+projects for a startup executing government contracts. And I'm spending \
+my mornings emailing you because I genuinely believe this is where I can \
+do my best work.
+
+That level of conviction is rare. I hope it counts for something.
+
+20 minutes. That's all I'm asking.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 14
+    """\
+Hi Raj,
+
+What if I just built something for you this week — no ask, no call?
+
+I'll take your most recent episode, run the full AI pipeline on it, and \
+send you:
+→ A post-production brief with viral clip timestamps
+→ A newsletter draft
+→ 5 social media hooks
+
+You keep it, use it, share feedback if you want. Zero obligation.
+
+Let me show, not tell.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 15
+    """\
+Hi Raj,
+
+I've thought about why you might not be replying:
+
+→ Too many emails from strangers — fair.
+→ Team handles hiring — if so, who should I contact?
+→ Not the right time — understood, I'll note a date to follow up later.
+→ Not interested — one word back and I'll stop completely.
+
+Any of these is fine. Just helps me know where things stand.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 16
+    """\
+Hi Raj,
+
+I built a mock pre-episode brief this week — using your interview with \
+Nikhil Kamath as the template.
+
+The AI pipeline surfaced 3 angles from his writing that most interviewers \
+miss. Things he's said publicly but never been directly challenged on.
+
+Happy to send you the full output — no strings attached. Just reply "send \
+it" and it's yours.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 17
+    """\
+Hi Raj,
+
+I'm going to keep showing up until one of two things happens: you reply, \
+or you tell me to stop.
+
+Not because I'm reckless — because I've seen what Figuring Out is building \
+and I want to be part of it. That kind of conviction either earns a \
+conversation or earns a "no." Either way, I can work with it.
+
+Still here.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 18
+    """\
+Hi Raj,
+
+A different question today: what's the one thing in your production \
+workflow that slows you down the most?
+
+Guest research? Post-production? Distribution? Sponsor coordination?
+
+I'm not pitching — I'm genuinely curious where the friction is. Because \
+wherever it is, I've probably already thought about how to automate it.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 19
+    """\
+Hi Raj,
+
+Two things I'd want you to know if this is the last email you read from me:
+
+1. I built a WhatsApp bulk automation system from scratch at 16 that \
+handles personalized outreach at scale. It works.
+
+2. I want Figuring Out to be the #1 podcast in the world as badly as you \
+do — maybe more, because I don't have it yet and you're already close.
+
+If that's ever worth 20 minutes, I'll be here.
+
+Chaitanya Seema
+chaitanyaseema1504@gmail.com | +91 79899 35192""",
+
+    # 20
+    """\
+Hi Raj,
+
+Last message for a while — I'll give you some space.
+
+My offer stands: I can build the AI operations stack for Figuring Out that \
+lets your team focus entirely on what matters — great conversations and \
+great guests.
+
+When the timing is right, my contact is below.
+
+Chaitanya Seema
+AI Generalist & Orchestrator
+chaitanyaseema1504@gmail.com | +91 79899 35192
+Portfolio: https://chaitanyaseema-portfolio.netlify.app/""",
 ]
 
 
